@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruta'al Pitch Final v4 (Big Text)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rutaal-green: #006847;
+            --rutaal-yellow: #e39f2e;
+            --rutaal-red: #CE1126;
+            --rutaal-blue: #003893;
+        }
+        body { background-color: #e5e7eb; font-family: 'Inter', sans-serif; overflow: hidden; }
+        
+        /* Phone Aesthetics */
+        .nokia-body {
+            background: linear-gradient(180deg, #1f2937 0%, #111827 100%);
+            box-shadow: 20px 20px 60px #bebebe, -20px -20px 60px #ffffff;
+        }
+        .lcd-screen {
+            font-family: 'Share Tech Mono', monospace;
+            background-color: #f3f4f6;
+            background-image: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.05) 50%);
+            background-size: 100% 2px;
+        }
+        .key-btn {
+            background: linear-gradient(145deg, #374151, #1f2937);
+            border-bottom: 4px solid #111827;
+            transition: all 0.1s;
+        }
+        .key-btn:active { transform: translateY(2px); border-bottom: 2px solid #111827; }
+        .nav-btn { background: #1f2937; border: 1px solid #374151; color: white; }
+        .blink { animation: blinker 1s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0; } }
+
+        /* SMS Animation */
+        .slide-down { transform: translateY(0) !important; }
+    </style>
+</head>
+<body class="flex items-center justify-center h-screen w-screen">
+
+    <div class="nokia-body relative h-[95vh] aspect-[9/18] rounded-[3rem] p-5 flex flex-col border-4 border-gray-800 shadow-2xl">
+        
+        <div class="absolute top-6 left-1/2 -translate-x-1/2 w-16 h-1.5 bg-black/40 rounded-full"></div>
+        <div class="text-center mt-2 mb-1 text-gray-500 text-[10px] tracking-[0.2em] font-bold">NOKIA</div>
+
+        <div class="relative w-full h-[55%] bg-black rounded-t-lg rounded-b-[2rem] p-1 border-4 border-black shadow-inner">
+            <div class="lcd-screen w-full h-full rounded-t-sm rounded-b-[1.8rem] overflow-hidden flex flex-col relative">
+                
+                <div class="bg-[var(--rutaal-green)] text-white px-4 py-2 flex justify-between items-end text-sm z-20 h-9 relative">
+                    <div class="flex gap-2 items-center">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <span class="font-sans font-bold tracking-wide text-base">USSD</span>
+                        <i data-lucide="wifi-off" class="w-4 h-4 ml-1 opacity-70"></i>
+                    </div>
+                    <div class="flex gap-2 items-center">
+                        <i data-lucide="battery-full" class="w-4 h-4"></i>
+                    </div>
+                </div>
+
+                <div id="sms-banner" class="absolute top-9 left-0 w-full bg-gray-800 text-white p-4 z-30 transform -translate-y-[150%] transition-transform duration-500 shadow-xl border-b-4 border-[var(--rutaal-yellow)]">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-[var(--rutaal-green)] p-2 rounded mt-1">
+                            <i data-lucide="message-square" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="text-base font-bold text-[var(--rutaal-yellow)] mb-1">NEW SMS MESSAGE</div>
+                            <div class="text-lg font-bold leading-snug">Ruta'al: Sent $50.00 to Hapaki Lorenzo.</div>
+                            <div class="text-sm text-gray-400 mt-1">TxID: 99281</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="screen-content" class="flex-1 overflow-y-auto p-4 flex flex-col text-gray-900 text-lg leading-tight pt-4">
+                    </div>
+
+                <div id="input-bar" class="bg-white border-t-2 border-gray-400 p-3 hidden min-h-[4rem] flex items-center z-10">
+                    <span class="text-[var(--rutaal-green)] font-bold mr-2 text-2xl">></span>
+                    <span id="user-input" class="text-3xl font-bold"></span>
+                    <span class="w-3 h-8 bg-black ml-1 blink"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 flex justify-between items-end px-2 mb-4">
+            <button class="nav-btn w-1/4 h-12 rounded-xl text-sm font-bold shadow-lg">MENU</button>
+            
+            <div class="w-20 h-16 border-2 border-gray-700 rounded-[1.5rem] flex items-center justify-center relative -top-2 shadow-lg bg-[#1f2937]">
+                <div class="w-10 h-10 bg-black rounded-[1rem]"></div>
+            </div>
+
+            <button onclick="handleBack()" class="nav-btn w-1/4 h-12 rounded-xl text-sm font-bold shadow-lg">BACK</button>
+        </div>
+
+        <div class="flex justify-between px-6 mb-4">
+            <button onclick="handleCall()" class="w-16 h-12 rounded-2xl text-white flex items-center justify-center shadow-lg active:scale-95 transition-transform" style="background-color: var(--rutaal-green);">
+                <i data-lucide="phone" class="w-6 h-6 fill-current"></i>
+            </button>
+            <button onclick="resetDemo()" class="w-16 h-12 rounded-2xl text-white flex items-center justify-center shadow-lg active:scale-95 transition-transform" style="background-color: var(--rutaal-red);">
+                <i data-lucide="phone-off" class="w-6 h-6 fill-current"></i>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 px-2 flex-1">
+            <button onclick="handleKey('1')" class="key-btn rounded-lg text-white text-2xl font-bold">1</button>
+            <button onclick="handleKey('2')" class="key-btn rounded-lg text-white text-2xl font-bold">2</button>
+            <button onclick="handleKey('3')" class="key-btn rounded-lg text-white text-2xl font-bold">3</button>
+            <button onclick="handleKey('4')" class="key-btn rounded-lg text-white text-2xl font-bold">4</button>
+            <button onclick="handleKey('5')" class="key-btn rounded-lg text-white text-2xl font-bold">5</button>
+            <button onclick="handleKey('6')" class="key-btn rounded-lg text-white text-2xl font-bold">6</button>
+            <button onclick="handleKey('7')" class="key-btn rounded-lg text-white text-2xl font-bold">7</button>
+            <button onclick="handleKey('8')" class="key-btn rounded-lg text-white text-2xl font-bold">8</button>
+            <button onclick="handleKey('9')" class="key-btn rounded-lg text-white text-2xl font-bold">9</button>
+            <button onclick="handleKey('*')" class="key-btn rounded-lg text-white text-3xl font-bold">*</button>
+            <button onclick="handleKey('0')" class="key-btn rounded-lg text-white text-2xl font-bold">0</button>
+            <button onclick="handleKey('#')" class="key-btn rounded-lg text-white text-2xl font-bold">#</button>
+        </div>
+    </div>
+
+    <script>
+        // STATE MACHINE
+        const SCENES = {
+            LOCKED: 'locked',
+            DIALER: 'dialer',
+            LOADING: 'loading',
+            PIN: 'pin',
+            MENU_MAIN: 'menu_main',
+            BALANCE: 'balance',
+            HISTORY: 'history',
+            FIND_AGENT: 'find_agent',
+            PAY_BILLS: 'pay_bills',
+            SEND_PHONE: 'send_phone',
+            SEND_CONFIRM_NAME: 'send_confirm_name',
+            SEND_AMOUNT: 'send_amount',
+            SEND_CONFIRM_TX: 'send_confirm_tx',
+            SEND_SUCCESS: 'send_success',
+            MENU_LOAN: 'menu_loan',
+            LOAN_AMOUNT: 'loan_amount',
+            LOAN_CONFIRM: 'loan_confirm',
+            LOAN_SUCCESS: 'loan_success'
+        };
+
+        let currentState = SCENES.LOCKED;
+        let inputBuffer = "";
+        let magicIndex = 0;
+        
+        const MAGIC_PIN = "2580";
+        const MAGIC_LOAN_AMT = "200"; 
+        const MAGIC_SEND_AMT = "50";
+        const MAGIC_PHONE = "981205543";
+
+        const screenContent = document.getElementById('screen-content');
+        const inputBar = document.getElementById('input-bar');
+        const userInputDisplay = document.getElementById('user-input');
+        const smsBanner = document.getElementById('sms-banner');
+
+        function render() {
+            inputBar.classList.add('hidden'); 
+            userInputDisplay.innerText = inputBuffer;
+
+            switch (currentState) {
+                case SCENES.LOCKED:
+                    screenContent.innerHTML = `
+                        <div class="h-full flex flex-col items-center justify-center text-center cursor-pointer animate-pulse" onclick="unlock()">
+                            <div class="text-6xl font-bold text-[var(--rutaal-green)] mb-4">R</div>
+                            <div class="text-3xl font-bold text-[var(--rutaal-blue)]">RUTA'AL</div>
+                            <div class="text-lg text-gray-600 mt-4 font-bold">Banking Without Barriers</div>
+                            <div class="text-lg text-[var(--rutaal-green)] font-bold mt-4">No Smartphone Needed</div>
+                            <div class="text-xl text-gray-500 mt-6">Press *788#</div>
+                        </div>
+                    `;
+                    break;
+
+                case SCENES.DIALER:
+                    screenContent.innerHTML = `
+                        <div class="h-full flex flex-col justify-end pb-8">
+                            <div class="text-center mb-6 text-gray-400 text-lg font-bold">SIM1 - Ruta'al</div>
+                            <div class="text-center text-5xl font-bold text-gray-800 tracking-widest">${inputBuffer}<span class="blink">|</span></div>
+                        </div>
+                    `;
+                    break;
+
+                case SCENES.LOADING:
+                    const msgs = ["Connecting...", "Verifying...", "Processing..."];
+                    const msg = msgs[Math.floor(Math.random() * msgs.length)];
+                    screenContent.innerHTML = `
+                        <div class="h-full flex flex-col items-center justify-center bg-black/80 rounded-xl text-white p-6">
+                            <div class="w-12 h-12 border-8 border-[var(--rutaal-yellow)] border-t-transparent rounded-full animate-spin mb-6"></div>
+                            <p class="text-2xl font-bold">${msg}</p>
+                        </div>
+                    `;
+                    break;
+
+                case SCENES.PIN:
+                    inputBar.classList.remove('hidden');
+                    screenContent.innerHTML = `
+                        <div class="bg-blue-50 p-3 rounded mb-4 border-l-8 border-[var(--rutaal-blue)]">
+                            <div class="font-bold text-[var(--rutaal-blue)] text-2xl">Welcome, Sambhav</div>
+                        </div>
+                        <p class="mb-4 text-2xl font-bold">Enter PIN:</p>
+                        <p class="text-lg text-gray-500 mt-8 font-bold">🔒 Secured by Blockchain</p>
+                    `;
+                    break;
+
+                case SCENES.MENU_MAIN:
+                    inputBar.classList.remove('hidden');
+                    screenContent.innerHTML = `
+                        <div class="bg-gray-100 p-3 rounded mb-4 font-bold text-[var(--rutaal-green)] text-2xl">
+                            Ruta'al Menu
+                        </div>
+                        <div class="space-y-3 text-2xl font-bold text-gray-800">
+                            <div>1. Check Balance</div>
+                            <div>2. Send Money</div>
+                            <div>3. Apply for Loan</div>
+                            <div>4. History</div>
+                            <div>5. Find Agent</div>
+                            <div>6. Pay Bills</div>
+                        </div>
+                    `;
+                    break;
+
+                /* --- FEATURES --- */
+                case SCENES.BALANCE:
+                    screenContent.innerHTML = `
+                        <div class="bg-[var(--rutaal-green)] text-white p-3 rounded mb-6 text-2xl font-bold">
+                            My Balance
+                        </div>
+                        <div class="text-center mt-8 mb-6">
+                            <div class="text-5xl font-bold text-[var(--rutaal-green)]">$450.00</div>
+                            <div class="text-xl text-gray-500 mt-2 font-bold">Available</div>
+                        </div>
+                        <div class="bg-blue-50 p-3 rounded mb-6 text-lg text-center border-l-8 border-[var(--rutaal-blue)]">
+                            <div class="text-[var(--rutaal-green)] font-bold">↑ +$80 this week</div>
+                        </div>
+                        <div class="border-t-2 border-gray-300 pt-4 text-2xl font-bold">
+                            1. Main Menu
+                        </div>
+                    `;
+                    break;
+
+                case SCENES.HISTORY:
+                    screenContent.innerHTML = `
+                        <div class="bg-gray-200 p-3 rounded mb-4 font-bold text-2xl">History</div>
+                        <div class="bg-blue-50 p-3 rounded mb-4 text-lg border-l-8 border-[var(--rutaal-blue)]">
+                            <div class="font-bold text-[var(--rutaal-green)]">✓ Credit Builder</div>
+                            <div>8 weeks active streak</div>
+                        </div>
+                        <div class="space-y-4 text-lg mb-4">
+                             <div class="border-b-2 border-gray-300 pb-2">
+                                <div class="flex justify-between">
+                                    <span class="font-bold">Loan (Approved)</span>
+                                    <span class="text-[var(--rutaal-green)] font-bold">+$200.00</span>
+                                </div>
+                                <div class="text-base text-orange-600 font-bold">Ready for Pickup</div>
+                            </div>
+                            <div class="border-b-2 border-gray-300 pb-2">
+                                <div class="flex justify-between">
+                                    <span class="font-bold">Sent to Hapaki</span>
+                                    <span class="text-[var(--rutaal-red)] font-bold">-$50.00</span>
+                                </div>
+                                <div class="text-base text-gray-500 font-bold">Today, 12:01 PM</div>
+                            </div>
+                        </div>
+                        <div class="border-t-2 border-gray-300 pt-4 text-2xl font-bold">
+                            1. Main Menu
+                        </div>
+                    `;
+                    break;
+                
+                case SCENES.FIND_AGENT:
+                    screenContent.innerHTML = `
+                        <div class="bg-[var(--rutaal-blue)] text-white p-3 rounded mb-4 text-2xl font-bold">
+                            Nearest Agents
+                        </div>
+                        <div class="space-y-4 text-lg mb-4">
+                            <div class="border-l-8 border-[var(--rutaal-green)] pl-3 pb-2 border-b-2 border-gray-200">
+                                <div class="font-bold text-xl">Juan's Pharmacy</div>
+                                <div class="text-base text-gray-500 font-bold">0.3 km • Open now</div>
+                                <div class="flex justify-between items-center mt-1">
+                                    <div class="text-base text-[var(--rutaal-green)] font-bold">✓ Cash available</div>
+                                </div>
+                            </div>
+                            <div class="border-l-8 border-gray-300 pl-3 pb-2 border-b-2 border-gray-200">
+                                <div class="font-bold text-xl">Rosa's Store</div>
+                                <div class="text-base text-gray-500 font-bold">0.8 km • Open now</div>
+                                <div class="flex justify-between items-center mt-1">
+                                    <div class="text-base text-[var(--rutaal-green)] font-bold">✓ Cash available</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="border-t-2 border-gray-300 pt-4 text-2xl font-bold">
+                            1. Main Menu
+                        </div>
+                    `;
+                    break;
+
+                case SCENES.PAY_BILLS:
+                    inputBar.classList.remove('hidden');
+                    screenContent.innerHTML = `
+                        <div class="bg-[var(--rutaal-yellow)] text-white p-3 rounded mb-4 text-2xl font-bold">
+                            Pay Bills
+                        </div>
+                        <div class="space-y-4 text-lg mb-4">
+                            <div class="border-l-8 border-[var(--rutaal-green)] pl-3 pb-2">
+                                <div class="font-bold text-xl">Electric Company</div>
+                                <div class="text-base text-gray-500 font-bold">Due: Nov 25</div>
+                                <div class="text-2xl font-bold mt-1">$45.00</div>
+                            </div>
+                        </div>
+                        <div class="text-base text-[var(--rutaal-green)] font-bold mb-4 mt-6">
+                            ✓ On-time payments build credit
+                        </div>
+                        <div class="border-t-2 border-gray-300 pt-4 text-2xl font-bold">
+                            1. Main Menu
+                        </div>
+                    `;
+                    break;
+
+                /* --- SEND FLOW --- */
+                case SCENES.SEND_PHONE:
+                    inputBar.classList.remove('hidden');
+                    screenContent.innerHTML = `
+                        <div class="bg-[var(--rutaal-blue)] text-white p-3 rounded mb-6 text-2xl font-bold">
+                            Send Money
+                        </div>
+                        <p class="mb-2 text-2xl font-bold">Enter Phone Number:</p>
+                        <p class="text-lg text-[var(--rutaal-green)] font-bold mt-6">✓ Secure Transfer</p>
+                    `;
+                    break;
+
+                case SCENES.SEND_CONFIRM_NAME:
+                    inputBar.classList.remove('hidden');
+                    screenContent.innerHTML = `
+                        <div class="border-4 border-gray-300 p-4 rounded mb-6 text-center bg-white">
+                            <div class="text-base text-gray-500 uppercase font-bold">Send to</div>
+                            <div class="text-3xl font-bold text-[var(--rutaal-blue)] my-2">Hapaki Lorenzo</div>
+                            <div class="text-xl text-gray-600 font-bold">${MAGIC_PHONE}</div>
+                        </div>
+                        <div class="font-bold text-2xl">1. Yes</div>
+                        <div class="text-2xl mt-3 text-gray-600">2. No (Cancel)</div>
+                    `;
+                    break;
+
+                case SCENES.SEND_AMOUNT:
+                    inputBar.classList.remove('hidden');
+                    screenContent.innerHTML = `
+                        <div class="bg-[var(--rutaal-blue)] text-white p-3 rounded mb-6 text-2xl font-bold">
+                            Send Money
+                        </div>
+                        <p class="mb-2 text-2xl font-bold">Enter Amount:</p>
+                        <p class="text-lg text-gray-500 mt-2 font-bold">Receiver: Hapaki Lorenzo</p>
+                    `;
+                    break;
+
+                case SCENES.SEND_CONFIRM_TX:
+                    inputBar.classList.remove('hidden');
+                    screenContent.innerHTML = `
+                         <div class="bg-yellow-50 border-4 border-[var(--rutaal-yellow)] p-4 rounded mb-6">
+                            <div class="flex justify-between items-center border-b-2 border-gray-300 pb-3 mb-3">
+                                <span class="text-xl font-bold">Amount:</span>
+                                <span class="font-bold text-3xl">$${MAGIC_SEND_AMT}.00</span>
+                            </div>
+                            <div class="flex justify-between items-center text-gray-600 text-lg mb-3 font-bold">
+                                <span>Service Fee (2%):</span>
+                                <span>+$1.00</span>
+                            </div>
+                            <div class="flex justify-between items-center pt-3 border-t-2 border-gray-300">
+                                <span class="font-bold text-xl">Total Deducted:</span>
+                                <span class="font-bold text-3xl text-[var(--rutaal-red)]">$51.00</span>
+                            </div>
+                        </div>
+                        <div class="font-bold text-2xl text-center mt-4">1. Confirm | 2. Cancel</div>
+                    `;
+                    break;
+
+                case SCENES.SEND_SUCCESS:
+                    screenContent.innerHTML = `
+                        <div class="h-full flex flex-col items-center justify-center text-center">
+                            <div class="w-20 h-20 rounded-full bg-[var(--rutaal-blue)] text-white flex items-center justify-center mb-6 shadow-lg">
+                                <i data-lucide="send" class="w-10 h-10"></i>
+                            </div>
+                            <h2 class="text-4xl font-bold text-[var(--rutaal-blue)] mb-4">Sent!</h2>
+                            <p class="text-2xl text-gray-600 mb-10 leading-relaxed">You sent <strong>$${MAGIC_SEND_AMT}</strong> to<br>Hapaki Lorenzo</p>
+                            
+                            <div class="w-full border-t-2 border-gray-300 pt-6 text-left text-2xl font-bold">
+                                1. Main Menu
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                /* --- LOAN FLOW --- */
+                case SCENES.MENU_LOAN:
+                    inputBar.classList.remove('hidden');
+                    screenContent.innerHTML = `
+                        <div class="bg-green-50 p-4 rounded mb-4 border-l-8 border-[var(--rutaal-green)]">
+                            <div class="text-lg text-gray-600 font-bold">Credit Score:</div>
+                            <div class="flex items-baseline gap-3">
+                                <div class="text-5xl font-bold text-[var(--rutaal-green)]">72/100</div>
+                                <div class="text-lg text-[var(--rutaal-blue)] font-bold">↑ +12 pts</div>
+                            </div>
+                            <div class="text-base text-gray-500 mt-2 font-bold">First official history</div>
+                        </div>
+                        
+                        <div class="bg-blue-50 p-3 rounded mb-4 text-base border-l-8 border-[var(--rutaal-blue)]">
+                            <div class="font-bold mb-2 text-lg">Benefits Unlocked:</div>
+                            <div class="font-bold text-gray-700">• Max loan: $500</div>
+                            <div class="font-bold text-gray-700">• Lower interest rates</div>
+                        </div>
+
+                        <div class="space-y-3 text-2xl mt-6">
+                            <div class="font-bold">1. Enter Amount</div>
+                            <div class="text-gray-600">2. Back</div>
+                        </div>
+                    `;
+                    break;
+
+                case SCENES.LOAN_AMOUNT:
+                    inputBar.classList.remove('hidden');
+                    screenContent.innerHTML = `
+                        <div class="bg-[var(--rutaal-green)] text-white p-3 rounded mb-6 text-2xl font-bold">
+                            Loan Application
+                        </div>
+                        <p class="mb-2 text-2xl font-bold">Enter Amount:</p>
+                        <p class="text-lg text-gray-500 mt-2 font-bold">($50 - $500)</p>
+                    `;
+                    break;
+
+                case SCENES.LOAN_CONFIRM:
+                    inputBar.classList.remove('hidden');
+                    screenContent.innerHTML = `
+                        <div class="bg-yellow-50 border-4 border-[var(--rutaal-yellow)] p-4 rounded mb-4 text-lg">
+                            <div class="flex justify-between">
+                                <span class="font-bold">Receive:</span>
+                                <span class="font-bold text-2xl">$${MAGIC_LOAN_AMT}</span>
+                            </div>
+                            <div class="flex justify-between text-gray-600 font-bold my-2">
+                                <span>Fee (20%):</span>
+                                <span>+$40</span>
+                            </div>
+                            <div class="flex justify-between border-t-2 border-gray-300 mt-2 pt-2">
+                                <span class="font-bold text-xl">Total Repay:</span>
+                                <span class="font-bold text-2xl">$240</span>
+                            </div>
+                        </div>
+                        <div class="bg-[var(--rutaal-green)] text-white p-3 rounded text-center mb-6">
+                            <div class="text-base uppercase opacity-90 font-bold">Monthly Payment</div>
+                            <div class="text-3xl font-bold">$40.00</div>
+                        </div>
+                        <div class="text-2xl font-bold text-center">1. Confirm | 2. Cancel</div>
+                    `;
+                    break;
+
+                case SCENES.LOAN_SUCCESS:
+                    screenContent.innerHTML = `
+                        <div class="h-full flex flex-col items-center pt-2 text-center">
+                            <div class="w-16 h-16 rounded-full bg-[var(--rutaal-green)] text-white flex items-center justify-center mb-4 shadow-lg">
+                                <i data-lucide="check" class="w-10 h-10"></i>
+                            </div>
+                            <h2 class="text-4xl font-bold text-[var(--rutaal-green)] mb-2">Approved!</h2>
+                            <div class="text-lg text-gray-500 mb-4 font-bold">Processed in 12 seconds</div>
+                            
+                            <div class="w-full bg-white border-4 border-gray-800 border-dashed p-4 rounded-xl shadow-sm text-left mb-4">
+                                <div class="text-sm text-gray-500 uppercase font-bold mb-1">Nearest Agent:</div>
+                                <div class="text-3xl font-bold text-[var(--rutaal-blue)] leading-tight mb-3">"Juan's Pharmacy"</div>
+                                <div class="text-lg text-red-600 font-bold flex items-center gap-2 mb-3">
+                                    <i data-lucide="clock" class="w-6 h-6"></i> Valid for 20 mins
+                                </div>
+                                <div class="text-xl text-gray-800 font-bold border-t-2 border-gray-200 pt-3">Bring Legal Identification</div>
+                                <div class="mt-3 pt-2 border-t-2 border-gray-200 text-lg">
+                                    <span class="text-gray-500 mr-2 font-bold">Ref Code:</span>
+                                    <span class="font-mono font-bold text-4xl tracking-widest text-gray-800">8829</span>
+                                </div>
+                            </div>
+
+                            <div class="w-full border-t-2 border-gray-300 pt-4 text-left text-2xl font-bold">
+                                1. Main Menu
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+            lucide.createIcons();
+        }
+
+        // --- LOGIC CONTROLLER ---
+
+        function unlock() {
+            currentState = SCENES.DIALER;
+            inputBuffer = "*788#";
+            render();
+        }
+
+        function handleKey(key) {
+            if (currentState === SCENES.LOCKED) { unlock(); return; }
+
+            // 1. Navigation Logic
+            if (key === '1') {
+                const toMenu = [SCENES.BALANCE, SCENES.HISTORY, SCENES.FIND_AGENT, SCENES.PAY_BILLS, SCENES.SEND_SUCCESS, SCENES.LOAN_SUCCESS];
+                if (toMenu.includes(currentState)) { loadScene(SCENES.MENU_MAIN, 300); return; }
+            }
+            
+            // Back/Cancel via Numbers
+            if (currentState === SCENES.MENU_LOAN && key === '2') { loadScene(SCENES.MENU_MAIN, 300); return; }
+            if (currentState === SCENES.SEND_CONFIRM_NAME && key === '2') { loadScene(SCENES.MENU_MAIN, 300); return; }
+            if (currentState === SCENES.SEND_CONFIRM_TX && key === '2') { loadScene(SCENES.MENU_MAIN, 300); return; }
+            if (currentState === SCENES.LOAN_CONFIRM && key === '2') { loadScene(SCENES.MENU_MAIN, 300); return; }
+
+            // 2. Instant Fill
+            if (currentState === SCENES.SEND_PHONE) { inputBuffer = MAGIC_PHONE; render(); return; }
+
+            // 3. Magic Typing
+            if (currentState === SCENES.PIN && magicIndex < MAGIC_PIN.length) { inputBuffer += MAGIC_PIN[magicIndex++]; render(); return; }
+            if (currentState === SCENES.SEND_AMOUNT && magicIndex < MAGIC_SEND_AMT.length) { inputBuffer += MAGIC_SEND_AMT[magicIndex++]; render(); return; }
+            if (currentState === SCENES.LOAN_AMOUNT && magicIndex < MAGIC_LOAN_AMT.length) { inputBuffer += MAGIC_LOAN_AMT[magicIndex++]; render(); return; }
+
+            // 4. Normal Typing
+            if ([SCENES.DIALER, SCENES.MENU_MAIN, SCENES.MENU_LOAN, SCENES.LOAN_CONFIRM, SCENES.SEND_CONFIRM_NAME, SCENES.SEND_CONFIRM_TX].includes(currentState)) {
+                inputBuffer += key;
+                render();
+            }
+        }
+
+        function handleCall() {
+            // Navigation
+            if (currentState === SCENES.DIALER) loadScene(SCENES.PIN, 500);
+            else if (currentState === SCENES.PIN) loadScene(SCENES.MENU_MAIN, 800);
+            else if (currentState === SCENES.MENU_MAIN) {
+                if (inputBuffer.includes('1')) loadScene(SCENES.BALANCE, 400);
+                else if (inputBuffer.includes('2')) loadScene(SCENES.SEND_PHONE, 400);
+                else if (inputBuffer.includes('3')) loadScene(SCENES.MENU_LOAN, 500);
+                else if (inputBuffer.includes('4')) loadScene(SCENES.HISTORY, 400);
+                else if (inputBuffer.includes('5')) loadScene(SCENES.FIND_AGENT, 400);
+                else if (inputBuffer.includes('6')) loadScene(SCENES.PAY_BILLS, 400);
+            }
+            // Send Money Flow
+            else if (currentState === SCENES.SEND_PHONE) loadScene(SCENES.SEND_CONFIRM_NAME, 400);
+            else if (currentState === SCENES.SEND_CONFIRM_NAME && inputBuffer.includes('1')) loadScene(SCENES.SEND_AMOUNT, 400);
+            else if (currentState === SCENES.SEND_AMOUNT) loadScene(SCENES.SEND_CONFIRM_TX, 400); 
+            else if (currentState === SCENES.SEND_CONFIRM_TX && inputBuffer.includes('1')) loadScene(SCENES.SEND_SUCCESS, 1000);
+
+            // Loan Flow
+            else if (currentState === SCENES.MENU_LOAN && inputBuffer.includes('1')) {
+                currentState = SCENES.LOAN_AMOUNT; inputBuffer = ""; magicIndex = 0; render();
+            }
+            else if (currentState === SCENES.LOAN_AMOUNT) loadScene(SCENES.LOAN_CONFIRM, 500);
+            else if (currentState === SCENES.LOAN_CONFIRM && inputBuffer.includes('1')) loadScene(SCENES.LOAN_SUCCESS, 1200);
+        }
+
+        function handleBack() {
+            // Standard Hardware Back Button (Fallback)
+            const toMenu = [SCENES.BALANCE, SCENES.HISTORY, SCENES.MENU_LOAN, SCENES.SEND_PHONE, SCENES.SEND_SUCCESS, SCENES.LOAN_SUCCESS, SCENES.FIND_AGENT, SCENES.PAY_BILLS];
+            if (toMenu.includes(currentState)) { currentState = SCENES.MENU_MAIN; inputBuffer = ""; render(); }
+            else if (currentState === SCENES.SEND_CONFIRM_NAME) { currentState = SCENES.SEND_PHONE; inputBuffer = ""; magicIndex = 0; render(); }
+            else if (currentState === SCENES.SEND_AMOUNT) { currentState = SCENES.SEND_CONFIRM_NAME; inputBuffer = ""; render(); }
+            else if (currentState === SCENES.SEND_CONFIRM_TX) { currentState = SCENES.SEND_AMOUNT; inputBuffer = ""; render(); }
+            else if (currentState === SCENES.LOAN_AMOUNT) { currentState = SCENES.MENU_LOAN; inputBuffer = ""; render(); }
+            else if (currentState === SCENES.LOAN_CONFIRM) { currentState = SCENES.LOAN_AMOUNT; inputBuffer = ""; magicIndex = 0; render(); }
+            else if (inputBuffer.length > 0) {
+                inputBuffer = inputBuffer.slice(0, -1);
+                if ([SCENES.PIN, SCENES.SEND_AMOUNT, SCENES.LOAN_AMOUNT].includes(currentState)) magicIndex--;
+                render();
+            }
+        }
+
+        function showSMS() {
+            smsBanner.classList.add('slide-down');
+            setTimeout(() => {
+                smsBanner.classList.remove('slide-down');
+            }, 4000);
+        }
+
+        function loadScene(scene, delay) {
+            currentState = SCENES.LOADING; render();
+            setTimeout(() => { 
+                currentState = scene; 
+                inputBuffer = ""; 
+                magicIndex = 0; 
+                render(); 
+                if (scene === SCENES.SEND_SUCCESS) {
+                    setTimeout(showSMS, 1500); // Trigger SMS 1.5s after success screen
+                }
+            }, delay);
+        }
+
+        function resetDemo() { currentState = SCENES.LOCKED; inputBuffer = ""; render(); }
+
+        setInterval(() => { document.getElementById('clock').innerText = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}); }, 1000);
+        render();
+    </script>
+</body>
+</html>
